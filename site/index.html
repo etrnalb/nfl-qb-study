@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Which NFL quarterback stats carry over when a quarterback changes teams?">
+<title>Do quarterback stats follow the quarterback?</title>
+<style>
+:root{--bg:#09090b;--card:#121215;--ink:#fafafa;--muted:#a1a1aa;--line:#26262c;--accent:#a3e635;--s1:#3987e5;--s2:#d95926}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(60rem 30rem at 50% -8rem,#a3e63518,transparent 70%) no-repeat,var(--bg);color:var(--ink);font:1rem/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:880px;margin:0 auto;padding:40px 20px 80px}
+a{color:var(--accent);font-weight:600;text-decoration:none}
+h1{font-size:clamp(2rem,6vw,3rem);line-height:1.1;letter-spacing:-.04em;margin:0 0 16px;text-wrap:balance}
+h2{font-size:1.5rem;letter-spacing:-.025em;margin:48px 0 8px}
+p{margin:0 0 12px}
+.muted{color:var(--muted);font-size:.9rem}
+.card{background:linear-gradient(#ffffff08,transparent),var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 22px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:24px 0}
+.tiles b{display:block;font-size:2rem;line-height:1.2}
+.legend{display:flex;flex-wrap:wrap;gap:18px;font-size:.9rem;margin:8px 0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.scroll{overflow-x:auto}
+svg{width:100%;height:auto;display:block}
+svg text{fill:var(--muted);font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+summary{cursor:pointer;color:var(--muted);font-size:.9rem;margin:8px 0}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:12px 0}
+label{display:block;font-size:.85rem;color:var(--muted)}
+input{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:4px}
+.metric{margin:18px 0 0}
+.metric b{font-size:.95rem}
+</style>
+</head>
+<body>
+<main>
+<p><a href="../">← Brandon Guevara Mayorga</a></p>
+<h1>Do quarterback stats follow the quarterback?</h1>
+<p>EPA (expected points added) is a popular measure of quarterback play: how much each pass play helps the team score. I tested how well it, and ten other stats, carry over from one NFL season to the next, using 727 quarterback seasons from 2006 to 2025.</p>
+<div class="tiles">
+  <div class="card"><b>0.45</b>how strongly EPA carried over for quarterbacks who stayed with their team</div>
+  <div class="card"><b>-0.02</b>the same for quarterbacks who changed teams (66 moves)</div>
+</div>
+<p class="muted">These are correlations: 1 means a perfect repeat, 0 means no relationship. Both groups include only quarterbacks with at least 200 dropbacks (pass attempts, sacks and scrambles) in both seasons.</p>
+
+<h2>What carries over</h2>
+<p>CPOE is completion percentage over what would be expected for those throws. The lines show the 95% range. With only 66 moves, the ranges for new teams are wide.</p>
+<div class="legend"><span><i class="dot" style="background:var(--s1)"></i>Same team</span><span><i class="dot" style="background:var(--s2)"></i>New team</span></div>
+<div id="chart"></div>
+<details><summary>Show the numbers</summary><div class="scroll"><table id="numbers"></table></div></details>
+
+<h2>I tried to break it</h2>
+<div class="scroll"><table>
+<tr><th>Doubt</th><th>Test</th><th>What happened</th></tr>
+<tr><td>Quarterbacks who move are just older or worse</td><td>Compare them with stayers of similar EPA, playing time and age</td><td><b>Held up.</b> -0.02 for movers, 0.44 for similar stayers.</td></tr>
+<tr><td>It depends on the 200-dropback cutoff</td><td>Try 100 and 300</td><td><b>Partly.</b> At 100, movers rise to 0.25 and the gap is no longer clear. At 300 it holds.</td></tr>
+<tr><td>Any big change does this</td><td>Stayers with a new head coach against stayers without</td><td><b>No clear effect</b> from the coach: 0.40 against 0.43.</td></tr>
+</table></div>
+
+<h2>Quarterback or team?</h2>
+<p>For quarterbacks who moved, neither their own earlier EPA (-0.02) nor the new team's earlier passing EPA (0.01) predicted the next season.</p>
+<p>Seen from the team's side, passing EPA carried over 0.47 when the main quarterback stayed and 0.14 when he was replaced.</p>
+<p>This fits the idea that EPA describes a quarterback <em>and</em> a team together. It does not prove it. Teams that replaced a quarterback were already worse, injuries count as replacements, and these teams were not matched.</p>
+
+<h2>Compare two quarterback seasons</h2>
+<p>Dots are what happened. Lines show how much luck from game to game could move them. Overlapping lines mean you should be careful about calling one better.</p>
+<div class="pick">
+  <label>First (blue)<input list="seasons" id="a"></label>
+  <label>Second (orange)<input list="seasons" id="b"></label>
+</div>
+<datalist id="seasons"></datalist>
+<div class="card" id="compare" aria-live="polite"></div>
+<p class="muted">Ranges cover sampling noise only. They do not adjust for opponents, receivers or the offensive line. Only seasons with at least 200 dropbacks are listed.</p>
+
+<h2>Predicting next season</h2>
+<p>For 2019 to 2025, raw EPA was a worse forecast of the next season (typical error 0.106) than guessing that everyone is average (0.102). Pulling small, noisy samples toward the average did better than raw EPA (0.092). It was not clearly better than the average guess.</p>
+
+<h2>Limits</h2>
+<p>This shows a pattern, not a cause. Teams choose whom to let go and may know things these numbers do not. A new team changes receivers, line and coaching at once. Only quarterbacks who played enough in both seasons are counted. The follow-up tests were chosen after seeing the first results, so treat them as exploratory.</p>
+<p class="muted">Data: <a href="https://github.com/nflverse/nflverse-data">nflverse</a> (CC BY 4.0), regular seasons. Analysis and page built with Claude Code. <a href="https://github.com/etrnalb/nfl-qb-study">View code ↗</a></p>
+</main>
+<script src="data.js"></script>
+<script>
+const {stats, qbs} = window.QB;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// Grouped bars with 95% ranges, ordered by the same-team value.
+const rows = [...stats].sort((a, b) => b.stayed[0] - a.stayed[0]);
+function drawChart() {
+// Drawn at the real width so text stays readable; on phones the labels sit above the bars.
+const W = $('chart').clientWidth, narrow = W < 600;
+const L = narrow ? 14 : 140, R = 14, rowH = narrow ? 54 : 38, H = rows.length * rowH + 26;
+const all = rows.flatMap(r => [...r.stayed, ...r.changed]);
+const lo = Math.floor(Math.min(...all) * 5) / 5, hi = Math.ceil(Math.max(...all) * 5) / 5;
+const x = v => L + (v - lo) / (hi - lo) * (W - L - R);
+let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Year to year correlation of each stat, same team against new team">`;
+for (let i = Math.round(lo * 5); i <= Math.round(hi * 5); i++)
+  svg += `<line x1="${x(i / 5)}" x2="${x(i / 5)}" y1="0" y2="${H - 22}" stroke="var(${i ? '--line' : '--muted'})"/><text x="${x(i / 5)}" y="${H - 6}" text-anchor="middle">${(i / 5).toFixed(1)}</text>`;
+rows.forEach((r, n) => {
+  const top = n * rowH + (narrow ? 22 : 6);
+  svg += narrow ? `<text x="0" y="${top - 6}" style="fill:var(--ink)">${esc(r.stat)}</text>`
+    : `<text x="${L - 14}" y="${top + 18}" text-anchor="end" style="fill:var(--ink)">${esc(r.stat)}</text>`;
+  [['stayed', '--s1', 'same team'], ['changed', '--s2', 'new team']].forEach(([g, color, label], j) => {
+    const [v, a, b] = r[g], y = top + j * 15;
+    svg += `<g><title>${esc(r.stat)}, ${label}: ${v.toFixed(2)} (range ${a.toFixed(2)} to ${b.toFixed(2)})</title>`
+      + `<rect x="${Math.min(x(0), x(v))}" y="${y}" width="${Math.max(Math.abs(x(v) - x(0)), 2)}" height="12" rx="3" fill="var(${color})"/>`
+      + `<line x1="${x(a)}" x2="${x(b)}" y1="${y + 6}" y2="${y + 6}" stroke="var(--ink)" stroke-width="1.5" opacity=".75"/></g>`;
+  });
+});
+$('chart').innerHTML = svg + '</svg>';
+}
+drawChart();
+addEventListener('resize', drawChart);
+const range = g => `${g[0].toFixed(2)} (${g[1].toFixed(2)} to ${g[2].toFixed(2)})`;
+$('numbers').innerHTML = '<tr><th>Stat</th><th>Same team</th><th>New team</th></tr>'
+  + rows.map(r => `<tr><td>${esc(r.stat)}</td><td>${range(r.stayed)}</td><td>${range(r.changed)}</td></tr>`).join('');
+
+// Comparison tool
+const label = q => `${q.name}, ${q.season} (${q.team})`;
+const byLabel = new Map(qbs.map(q => [label(q), q]));
+$('seasons').innerHTML = [...qbs].sort((a, b) => b.season - a.season || a.name.localeCompare(b.name))
+  .map(q => `<option value="${esc(label(q))}">`).join('');
+const pct = v => (v * 100).toFixed(1) + '%';
+const metrics = [
+  ['epa', 'EPA per dropback', v => v.toFixed(2)], ['success', 'Success rate', pct],
+  ['cpoe', 'Completion % over expected', v => v.toFixed(1)], ['sack_rate', 'Sack rate (lower is better)', pct],
+  ['adot', 'Average depth of target (yards)', v => v.toFixed(1)], ['int_rate', 'Interception rate (lower is better)', pct]
+];
+// One shared scale per stat across all seasons, so charts do not exaggerate small gaps.
+const scale = Object.fromEntries(metrics.map(([k]) => [k, [Math.min(...qbs.map(q => q[k][0] - q[k][1])), Math.max(...qbs.map(q => q[k][0] + q[k][1]))]]));
+function compare() {
+  const picked = [$('a'), $('b')].map(i => byLabel.get(i.value));
+  if (picked.some(q => !q)) { $('compare').innerHTML = '<p>Choose a season from the list in both boxes.</p>'; return; }
+  let html = picked.map((q, i) => `<p><i class="dot" style="background:var(--s${i + 1})"></i><b>${esc(label(q))}</b>: ${q.n} dropbacks, noise-adjusted EPA ${q.adjusted.toFixed(2)}</p>`).join('');
+  metrics.forEach(([k, name, fmt]) => {
+    const [min, max] = scale[k], pos = v => (v - min) / (max - min) * 100;
+    html += `<div class="metric"><b>${name}</b>` + picked.map((q, i) => {
+      const [v, e] = q[k];
+      return `<div style="display:grid;grid-template-columns:1fr 130px;gap:12px;align-items:center"><svg height="18" style="width:100%;height:18px">`
+        + `<line x1="0" x2="100%" y1="9" y2="9" stroke="var(--line)"/>`
+        + `<line x1="${pos(v - e)}%" x2="${pos(v + e)}%" y1="9" y2="9" stroke="var(--s${i + 1})" stroke-width="3"/>`
+        + `<circle cx="${pos(v)}%" cy="9" r="5" fill="var(--s${i + 1})"/></svg>`
+        + `<span class="muted">${fmt(v)} ± ${fmt(e)}</span></div>`;
+    }).join('') + '</div>';
+  });
+  $('compare').innerHTML = html;
+}
+const latest = Math.max(...qbs.map(q => q.season));
+const best = qbs.filter(q => q.season === latest).sort((a, b) => b.adjusted - a.adjusted);
+$('a').value = label(best[0]);
+$('b').value = label(best[1]);
+['a', 'b'].forEach(id => $(id).addEventListener('input', compare));
+compare();
+</script>
+</body>
+</html>
